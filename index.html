@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVP 成本動態分析儀表板</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #FAF9F6;
+            font-family: 'Noto Sans TC', sans-serif;
+            color: #2C3E50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            background: #FAF9F6;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .header-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #003366;
+            border-left: 6px solid #003366;
+            padding-left: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pbi-frame {
+            background: #EAEAEA;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.08), 0 8px 20px rgba(0,0,0,0.12);
+            border: 2px solid #D1D1D1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .pbi-header {
+            background: #2B2B2B;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pbi-body {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+
+        .pbi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .pbi-slicer {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .pbi-metric-title {
+            font-size: 15px;
+            color: #666;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .pbi-metric-val {
+            font-size: 38px;
+            font-weight: 700;
+            color: #003366;
+        }
+
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 15px;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+        }
+
+        .bar-label {
+            width: 110px;
+            font-weight: 700;
+        }
+
+        .bar-bg {
+            flex-grow: 1;
+            background: #eee;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: #003366;
+            transition: width 0.3s ease;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: #ddd;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #003366;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 850px) {
+            .pbi-body { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="header-title">
+        <span>CVP 成本動態分析儀表板</span>
+        <span style="font-size: 16px; background: #F2C94C; color: #333; padding: 6px 14px; border-radius: 20px; font-family: sans-serif;">
+            <i class="fa-solid fa-chart-column"></i>
+        </span>
+    </div>
+
+    <div class="pbi-frame">
+        <div class="pbi-header">
+            <span><i class="fa-solid fa-bolt" style="color: #F2C94C;"></i> Power BI 動態成本模擬 </span>
+            <span style="font-size: 13px; opacity: 0.8;">政大成管會營隊</span>
+        </div>
+
+        <div class="pbi-body">
+            <!-- 左側控制與 KPI 卡片 -->
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- 人數切片器 (Slicer) -->
+                <div class="pbi-slicer">
+                    <div class="pbi-metric-title"><i class="fa-solid fa-sliders"></i> 人數 (People)</div>
+                    <div style="margin-top: 10px;">
+                        <label style="font-size: 16px; font-weight: bold;">招收人數：<span id="student-count" style="color:#003366; font-size:22px;">40</span> 人</label>
+                        <input type="range" id="pbi-slider" min="10" max="40" value="40" style="margin-top: 12px;" oninput="updatePBI(this.value)">
+                    </div>
+                </div>
+
+                <!-- 數據卡片 1 -->
+                <div class="pbi-card">
+                    <div class="pbi-metric-title">預估總成本 (Total Cost)</div>
+                    <div class="pbi-metric-val" id="total-cost">$80,200</div>
+                </div>
+
+                <!-- 數據卡片 2 -->
+                <div class="pbi-card">
+                    <div class="pbi-metric-title">每人平均總成本 (Total Cost per person)</div>
+                    <div class="pbi-metric-val" id="avg-cost" style="color: #2F4F4F;">$2,005</div>
+                </div>
+            </div>
+
+            <!-- 右側主要動態圖表 -->
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- 成本瀑布圖模擬 (Waterfall Chart) -->
+                <div class="pbi-card" style="flex-grow: 1;">
+                    <div class="pbi-metric-title" style="margin-bottom: 12px; font-size: 16px;"><i class="fa-solid fa-water"></i> 成本結構動態分解 (Cost Breakdown)</div>
+                    <div class="bar-container">
+                        <div class="bar-item">
+                            <span class="bar-label">固定成本 (F)</span>
+                            <div class="bar-bg"><div class="bar-fill" style="width: 100%; background: #003366;"></div></div>
+                            <span style="width: 80px; text-align: right; font-weight: bold;">$28,200</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">總餐費</span>
+                            <div class="bar-bg"><div class="bar-fill" id="bar-food" style="width: 100%; background: #27AE60;"></div></div>
+                            <span style="width: 80px; text-align: right; font-weight: bold;" id="val-food">$24,000</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">總住宿費</span>
+                            <div class="bar-bg"><div class="bar-fill" id="bar-stay" style="width: 100%; background: #2980B9;"></div></div>
+                            <span style="width: 80px; text-align: right; font-weight: bold;" id="val-stay">$8,000</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">總營服費</span>
+                            <div class="bar-bg"><div class="bar-fill" id="bar-clothes" style="width: 100%; background: #8E44AD;"></div></div>
+                            <span style="width: 80px; text-align: right; font-weight: bold;" id="val-clothes">$8,000</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">其他變動費</span>
+                            <div class="bar-bg"><div class="bar-fill" id="bar-other" style="width: 100%; background: #F39C12;"></div></div>
+                            <span style="width: 80px; text-align: right; font-weight: bold;" id="val-other">$12,000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updatePBI(val) {
+        document.getElementById('student-count').innerText = val;
+
+        var vcPerPerson = 1500;
+        var fc = 28200;
+        var totalVc = val * vcPerPerson;
+        var total = fc + totalVc;
+        var avg = Math.round(total / val);
+
+        document.getElementById('total-cost').innerText = '$' + total.toLocaleString();
+        document.getElementById('avg-cost').innerText = '$' + avg.toLocaleString();
+
+        var food = val * 600;
+        var stay = val * 200;
+        var clothes = val * 200;
+        var other = val * 300;
+
+        document.getElementById('val-food').innerText = '$' + food.toLocaleString();
+        document.getElementById('val-stay').innerText = '$' + stay.toLocaleString();
+        document.getElementById('val-clothes').innerText = '$' + clothes.toLocaleString();
+        document.getElementById('val-other').innerText = '$' + other.toLocaleString();
+
+        document.getElementById('bar-food').style.width = (food / 24000 * 100) + '%';
+        document.getElementById('bar-stay').style.width = (stay / 8000 * 100) + '%';
+        document.getElementById('bar-clothes').style.width = (clothes / 8000 * 100) + '%';
+        document.getElementById('bar-other').style.width = (clothes / 8000 * 100) + '%';
+
+        var food = val * 600;
+        var stay = val * 200;
+        var clothes = val * 200;
+        var other = val * 500;
+
+        document.getElementById('val-food').innerText = '$' + food.toLocaleString();
+        document.getElementById('val-stay').innerText = '$' + stay.toLocaleString();
+        document.getElementById('val-clothes').innerText = '$' + clothes.toLocaleString();
+        document.getElementById('val-other').innerText = '$' + other.toLocaleString();
+
+        document.getElementById('bar-food').style.width = (food / 24000 * 100) + '%';
+        document.getElementById('bar-stay').style.width = (stay / 8000 * 100) + '%';
+        document.getElementById('bar-clothes').style.width = (clothes / 8000 * 100) + '%';
+        document.getElementById('bar-other').style.width = (other / 20000 * 100) + '%';
+    }
+</script>
+
+</body>
+</html>
